@@ -795,6 +795,26 @@
   @media (max-width:600px){ .hero-side{flex-direction:column-reverse;align-items:stretch;} .hero-side .theme-toggle{align-self:flex-end;} }
   @media (max-width:560px){ .hero-row{flex-direction:column;} }
 
+
+  /* ---- global range bar ---- */
+  .range-bar{position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 18px;padding:10px 12px 10px 16px;
+    border-radius:16px;background:color-mix(in srgb,var(--bg-surface) 88%,transparent);border:1.5px solid var(--today);
+    box-shadow:0 10px 24px -14px var(--today);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+  .range-bar[hidden]{display:none;}
+  .rb-ico{font-size:18px;}
+  .rb-text{flex:1;min-width:220px;font-size:13.5px;line-height:1.5;color:var(--text-primary);}
+  .rb-text b{color:var(--today-ink);}
+  .rb-sub{display:block;font-size:12px;color:var(--text-tertiary);}
+  .rb-act{display:flex;gap:8px;flex-wrap:wrap;}
+  @media (max-width:700px){ .range-bar{position:static;padding:10px 12px;gap:8px;} .rb-sub{display:none;} .rb-ico{display:none;} .rb-act .btn{padding:6px 11px;font-size:12px;} }
+  .rb-clear{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff;}
+  :root[data-theme="dark"] .rb-clear{color:#1a0e11;}
+  /* calendar days outside the selected range */
+  .day-cell.out{background:repeating-linear-gradient(135deg,var(--bg-surface-2) 0 6px,transparent 6px 12px);border-style:dashed;opacity:.55;}
+  .day-cell.out .status-dot{visibility:hidden;}
+  .day-cell.out .num{color:var(--text-tertiary);}
+  .out-detail .btn{margin-top:12px;}
+
   /* =========================================================
      DATA LOADING STATE — never show stale numbers as if current
      ========================================================= */
@@ -847,6 +867,8 @@
       </div>
     </div>
   </header>
+
+  <div class="range-bar" id="rangeBar" hidden role="status"></div>
 
   <section class="streak">
     <div class="streak-head">
@@ -1153,8 +1175,28 @@ function rowsToMonthlyRecords(rows){
 /* =========================================================
    4) STATE
    ========================================================= */
-let DAILY = EMBEDDED_DAILY;
-let MONTHLY = EMBEDDED_MONTHLY;
+// ALL_* = everything loaded from the sheet. DAILY / MONTHLY = only what falls
+// inside the selected date range; every chart, KPI and summary reads these.
+let ALL_DAILY = EMBEDDED_DAILY, ALL_MONTHLY = EMBEDDED_MONTHLY;
+let DAILY = ALL_DAILY, MONTHLY = ALL_MONTHLY;
+let _allDates = [];
+const RANGE = {on:false, from:'', to:''};
+function setSource(d, m){
+  ALL_DAILY = d.slice().sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  ALL_MONTHLY = m;
+  _allDates = ALL_DAILY.map(r => r.date);
+}
+setSource(ALL_DAILY, ALL_MONTHLY);
+function applyRange(){
+  const all = !_allDates.length || !RANGE.from || !RANGE.to ||
+    (RANGE.from <= _allDates[0] && RANGE.to >= _allDates[_allDates.length-1]);
+  RANGE.on = !all;
+  if(!RANGE.on){ DAILY = ALL_DAILY; MONTHLY = ALL_MONTHLY; return; }
+  const fm = RANGE.from.slice(0,7), tm = RANGE.to.slice(0,7);
+  DAILY = ALL_DAILY.filter(r => r.date >= RANGE.from && r.date <= RANGE.to);
+  MONTHLY = ALL_MONTHLY.filter(r => r.ym >= fm && r.ym <= tm);
+}
+const inRange = key => !RANGE.on || (key >= RANGE.from && key <= RANGE.to);
 let dailyByDate = {};
 let monthlyByYm = {};
 let dataSource = 'snapshot'; // 'snapshot' | 'live' | 'partial'
@@ -1291,13 +1333,14 @@ function renderCalendar(){
   let html = '<div class="day-cell blank"></div>'.repeat(startOffset);
   for(let d=1; d<=daysInMonth; d++){
     const key = toKey(viewYear, viewMonth, d);
-    const status = dayStatus(dailyByDate[key]);
-    counts[status]++;
-    html += `<div class="day-cell ${status}${key === todayKey ? ' today' : ''}${key === selectedKey ? ' selected' : ''}" data-key="${key}" data-tip="day:${key}" tabindex="0" role="button" aria-label="${d} ${mName} · ${label[status]}"><div class="num">${d}</div><div class="status-dot"></div>${dailyByDate[key] && isNum(dailyByDate[key].overall) ? `<div class="pct">${r2(dailyByDate[key].overall)}%</div>` : ''}</div>`;
+    const out = !inRange(key);
+    const status = out ? 'none' : dayStatus(dailyByDate[key]);
+    if(out) counts.out = (counts.out || 0) + 1; else counts[status]++;
+    html += `<div class="day-cell ${status}${out ? ' out' : ''}${key === todayKey ? ' today' : ''}${key === selectedKey ? ' selected' : ''}" data-key="${key}" data-tip="day:${key}" tabindex="0" role="button" aria-label="${d} ${mName} · ${out ? 'นอกช่วงที่เลือก' : label[status]}"><div class="num">${d}</div><div class="status-dot"></div>${dailyByDate[key] && isNum(dailyByDate[key].overall) ? `<div class="pct">${r2(dailyByDate[key].overall)}%</div>` : ''}</div>`;
   }
   grid.innerHTML = html;
   document.getElementById('monthSummary').innerHTML =
-    `<span>🟢 พร้อม <b>${counts.ready}</b></span><span>🟡 พบเหตุการณ์ <b>${counts.issue}</b></span><span>⚪ ไม่มีข้อมูล <b>${counts.none}</b></span>`;
+    `<span>🟢 พร้อม <b>${counts.ready}</b></span><span>🟡 พบเหตุการณ์ <b>${counts.issue}</b></span><span>⚪ ไม่มีข้อมูล <b>${counts.none}</b></span>${counts.out ? `<span>▨ นอกช่วงที่เลือก <b>${counts.out}</b></span>` : ''}`;
   renderTrend();
 }
 function pickDay(key, refocus){
@@ -1481,6 +1524,14 @@ function renderDetail(){
   const rec = dailyByDate[selectedKey];
   const [y,m,d] = selectedKey.split('-').map(Number);
   const dow = DOW_TH[new Date(y,m-1,d).getDay()];
+  if(!inRange(selectedKey)){
+    panel.innerHTML = `<div class="card-title">รายละเอียดรายวัน</div>
+      <div class="detail-date">${d} ${MONTHS_TH[m-1]} ${beYear(y)} · ${dow}</div>
+      <div class="empty-detail out-detail">วันนี้อยู่นอกช่วงเวลาที่เลือก (${thDate(RANGE.from)} – ${thDate(RANGE.to)}) จึงไม่นำมาแสดงและคำนวณ
+        <br><button type="button" class="btn" data-rb-all>แสดงข้อมูลทั้งหมด</button></div>`;
+    panel.querySelector('[data-rb-all]').onclick = () => { QS.preset = 'all'; renderAll(); };
+    return;
+  }
 
   if(!rec){
     panel.innerHTML = `
@@ -1643,8 +1694,25 @@ document.getElementById('streakMonths').addEventListener('click', e => {
   viewYear = yy; viewMonth = mm; pickDay(key, false);
 });
 
+let _rangeSig = '';
 function renderAll(){
+  qsResolve();
+  RANGE.from = QS.from; RANGE.to = QS.to;
+  applyRange();
   indexData();
+  // when the range changes, move the calendar/detail to the range's latest data
+  const sig = RANGE.on + RANGE.from + RANGE.to + DATA_VER;
+  if(sig !== _rangeSig){
+    _rangeSig = sig;
+    const dates = sortedDates();
+    if(RANGE.on && !inRange(selectedKey) && dates.length){
+      selectedKey = dates[dates.length-1];
+      [viewYear, viewMonth] = selectedKey.split('-').map(Number);
+    } else if(!RANGE.on && !dailyByDate[selectedKey] && selectedKey !== todayKey){
+      selectedKey = todayKey; viewYear = +todayKey.slice(0,4); viewMonth = +todayKey.slice(5,7);
+    }
+  }
+  renderRangeBar();
   // Keep selectedKey as the visitor's real current date even if that date
   // has no recorded row yet (renderDetail shows an empty state for it) —
   // only fall back to the latest available data if nothing has ever been
@@ -1695,7 +1763,7 @@ function saveCache(){
   try{
     localStorage.setItem(LS_CACHE, JSON.stringify({
       at: lastSyncAt ? lastSyncAt.toISOString() : new Date().toISOString(),
-      daily: DAILY.map(({_st, ...r}) => r), monthly: MONTHLY, hints: FACET_HINTS, sig: dataSig}));
+      daily: ALL_DAILY.map(({_st, ...r}) => r), monthly: ALL_MONTHLY, hints: FACET_HINTS, sig: dataSig}));
   }catch(e){}
 }
 function loadCache(){
@@ -1733,7 +1801,7 @@ async function syncFromSheets(opts){
     if(sig === dataSig.daily) dailyOk = true;
     else {
       const { records, hints } = rowsToDailyRecords(parseCsvText(dRes.value));
-      if(records.length){ DAILY = records; dailyOk = true; changed = true; dataSig.daily = sig; if(hints) Object.assign(FACET_HINTS, hints); }
+      if(records.length){ setSource(records, ALL_MONTHLY); dailyOk = true; changed = true; dataSig.daily = sig; if(hints) Object.assign(FACET_HINTS, hints); }
     }
   }
   if(mRes.status === 'fulfilled'){
@@ -1741,7 +1809,7 @@ async function syncFromSheets(opts){
     if(sig === dataSig.monthly) monthlyOk = true;
     else {
       const records = rowsToMonthlyRecords(parseCsvText(mRes.value));
-      if(records.length){ MONTHLY = records; monthlyOk = true; changed = true; dataSig.monthly = sig; }
+      if(records.length){ setSource(ALL_DAILY, records); monthlyOk = true; changed = true; dataSig.monthly = sig; }
     }
   }
 
@@ -1784,6 +1852,7 @@ let tipTarget = null;
 function statusWord(st){ return st === 'ready' ? 'พร้อม' : st === 'issue' ? 'พบเหตุการณ์' : 'ไม่มีข้อมูล'; }
 function tipDay(key){
   const [y,m,d] = key.split('-').map(Number);
+  if(!inRange(key)) return `<div class="tip-title">${d} ${MONTHS_TH_SHORT[m-1]} ${beYear(y)}</div><div class="tip-row"><span>อยู่นอกช่วงเวลาที่เลือก</span></div>`;
   const rec = dailyByDate[key];
   const st = dayStatus(rec);
   const dow = DOW_TH[new Date(y,m-1,d).getDay()];
@@ -2365,7 +2434,7 @@ function renderTwin(){
 /* =========================================================
    DATE-RANGE SEARCH
    ========================================================= */
-const QS = {from:'', to:'', status:'all', facet:'all', kw:'', preset:'30d', sort:'date', dir:-1, limit:25, built:false};
+const QS = {from:'', to:'', status:'all', facet:'all', kw:'', preset:'all', sort:'date', dir:-1, limit:25, built:false};
 const QS_PRESETS = [
   ['7d','7 วันล่าสุด'], ['30d','30 วันล่าสุด'], ['thisMonth','เดือนนี้'], ['lastMonth','เดือนที่แล้ว'],
   ['quarter','ไตรมาสนี้'], ['fy','ปีงบประมาณนี้'], ['fyPrev','ปีงบประมาณก่อน'], ['latest','ช่วงที่มีข้อมูลล่าสุด'], ['all','ทั้งหมด'],
@@ -2379,7 +2448,7 @@ function thDate(key, withDow){
 function fyStartYear(dt){ return dt.getMonth() >= 9 ? dt.getFullYear() : dt.getFullYear() - 1; } // Thai fiscal year starts 1 Oct
 function presetRange(id){
   const now = new Date(); now.setHours(0,0,0,0);
-  const t = isoOf(now), dates = sortedDates();
+  const t = isoOf(now), dates = _allDates;
   const back = n => { const d = new Date(now); d.setDate(d.getDate() - n + 1); return isoOf(d); };
   switch(id){
     case '7d': return [back(7), t];
@@ -2490,7 +2559,7 @@ function qsExport(rows){
 }
 
 function renderSearchForm(){
-  const dates = sortedDates();
+  const dates = _allDates;
   const minD = dates[0] || '', maxD = isoOf(new Date());
   const f = document.getElementById('qsFrom'), t = document.getElementById('qsTo');
   f.min = t.min = minD; f.max = t.max = maxD;
@@ -2503,21 +2572,22 @@ function renderSearchForm(){
   document.getElementById('qsPresets').innerHTML = QS_PRESETS.map(p =>
     `<button type="button" class="qs-preset${QS.preset === p[0] ? ' on' : ''}" data-preset="${p[0]}" aria-pressed="${QS.preset === p[0]}">${presetLabel(p[0])}</button>`).join('');
 }
+function qsResolve(){
+  if(!QS.built && document.getElementById('qsResult')) qsBuild();
+  if(QS.preset !== 'custom'){ const [a,b] = presetRange(QS.preset); QS.from = a; QS.to = b; }
+  QS.msg = '';
+  if(QS.from && QS.to && QS.from > QS.to){ [QS.from, QS.to] = [QS.to, QS.from]; QS.msg = 'วันที่เริ่มต้นอยู่หลังวันที่สิ้นสุด ระบบสลับให้อัตโนมัติแล้ว'; }
+}
 function renderSearch(){
   if(!document.getElementById('qsResult')) return;
-  if(!QS.built) qsBuild();
-  if(QS.preset !== 'custom'){ const [a,b] = presetRange(QS.preset); QS.from = a; QS.to = b; }
-  let msg = '';
-  if(QS.from && QS.to && QS.from > QS.to){ [QS.from, QS.to] = [QS.to, QS.from]; msg = 'วันที่เริ่มต้นอยู่หลังวันที่สิ้นสุด ระบบสลับให้อัตโนมัติแล้ว'; }
-  if(!msg && QS.autoNote && QS.preset === 'latest') msg = 'ยังไม่มีบันทึกการตรวจใน 30 วันล่าสุด จึงแสดงช่วงที่มีข้อมูลล่าสุดให้ก่อน';
-  document.getElementById('qsMsg').textContent = msg;
+  document.getElementById('qsMsg').textContent = QS.msg || '';
   renderSearchForm();
   qsSyncUrl();
 
   const rows = qsFilter();
   const st = qsStats(rows);
   const res = document.getElementById('qsResult');
-  const dates = sortedDates();
+  const dates = _allDates;
   const rangeDays = QS.from && QS.to ? Math.round((new Date(QS.to) - new Date(QS.from)) / 864e5) + 1 : null;
   const filters = [QS.status !== 'all' ? (QS.status === 'issue' ? 'เฉพาะวันที่พบปัญหา' : 'เฉพาะวันที่พร้อมครบ') : '',
     QS.facet !== 'all' ? 'ด้าน' + FACETS.find(x => x.key === QS.facet).label : '', QS.kw ? `หมายเหตุมีคำว่า “${escapeHtml(QS.kw)}”` : ''].filter(Boolean);
@@ -2526,7 +2596,7 @@ function renderSearch(){
 
   // highlight the range on the service-overview strip
   const strip = document.getElementById('streakMonths');
-  const ranged = QS.touched && (QS.preset !== 'all' || QS.status !== 'all' || QS.facet !== 'all' || !!QS.kw);
+  const ranged = QS.status !== 'all' || QS.facet !== 'all' || !!QS.kw;
   const hit = new Set(rows.map(r => r.date));
   strip.classList.toggle('ranged', ranged);
   strip.querySelectorAll('.streak-cell[data-key]').forEach(el => el.classList.toggle('inr', ranged && hit.has(el.dataset.key)));
@@ -2582,20 +2652,20 @@ function qsBuild(){
   qsReadHash();
   // First visit without a saved search: if the last 30 days have no records yet
   // (sheet not updated), open on the latest period that has data instead of an empty table.
-  if(!location.hash){ const [a,b] = presetRange('30d'); if(!DAILY.some(r => r.date >= a && r.date <= b)){ QS.preset = 'latest'; QS.autoNote = true; } }
   const sec = document.getElementById('searchSection');
   if(location.hash) QS.touched = true;
-  const go = () => { QS.limit = 25; QS.touched = true; renderSearch(); };
+  const go = () => { QS.limit = 25; renderSearch(); };
+  const goRange = () => { QS.limit = 25; renderAll(); };
   sec.addEventListener('click', e => {
-    const p = e.target.closest('[data-preset]'); if(p){ QS.preset = p.dataset.preset; QS.autoNote = false; return go(); }
+    const p = e.target.closest('[data-preset]'); if(p){ QS.preset = p.dataset.preset; return goRange(); }
     const so = e.target.closest('[data-sort]'); if(so){ const k = so.dataset.sort; if(QS.sort === k) QS.dir *= -1; else { QS.sort = k; QS.dir = k === 'date' ? -1 : -1; } return renderSearch(); }
     const mo = e.target.closest('[data-more]'); if(mo){ QS.limit = mo.dataset.more === 'all' ? 1e9 : QS.limit + 25; return renderSearch(); }
-    if(e.target.closest('#qsResetEmpty')){ Object.assign(QS, {status:'all', facet:'all', kw:'', preset:'30d'}); return go(); }
+    if(e.target.closest('#qsResetEmpty')){ Object.assign(QS, {status:'all', facet:'all', kw:'', preset:'all'}); return goRange(); }
     const tr = e.target.closest('tr[data-key]'); if(tr) return qsOpenDay(tr.dataset.key);
   });
   sec.addEventListener('keydown', e => { const tr = e.target.closest('tr[data-key]'); if(tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); qsOpenDay(tr.dataset.key); } });
   const dateChange = () => { QS.preset = 'custom'; QS.from = document.getElementById('qsFrom').value; QS.to = document.getElementById('qsTo').value;
-    if(!QS.from) QS.from = sortedDates()[0] || ''; if(!QS.to) QS.to = isoOf(new Date()); go(); };
+    if(!QS.from) QS.from = _allDates[0] || ''; if(!QS.to) QS.to = isoOf(new Date()); goRange(); };
   document.getElementById('qsFrom').addEventListener('change', dateChange);
   document.getElementById('qsTo').addEventListener('change', dateChange);
   document.getElementById('qsStatus').addEventListener('change', e => { QS.status = e.target.value; go(); });
@@ -2620,6 +2690,30 @@ function qsOpenDay(key){
   const cal = document.querySelector('section.cal');
   if(cal) cal.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
 }
+
+/* ---------- global date-range indicator ---------- */
+function renderRangeBar(){
+  const bar = document.getElementById('rangeBar'); if(!bar) return;
+  if(!RANGE.on){ bar.hidden = true; return; }
+  const fm = RANGE.from.slice(0,7), tm = RANGE.to.slice(0,7);
+  const partial = [];
+  const lastDay = ym => { const [y,m] = ym.split('-').map(Number); return toKey(y, m, new Date(y, m, 0).getDate()); };
+  if(RANGE.from.slice(8) !== '01' && MONTHLY.some(r => r.ym === fm)) partial.push(ymShort(fm));
+  if(RANGE.to !== lastDay(tm) && tm !== fm && MONTHLY.some(r => r.ym === tm)) partial.push(ymShort(tm));
+  else if(RANGE.to !== lastDay(tm) && tm === fm && !partial.length && MONTHLY.some(r => r.ym === tm)) partial.push(ymShort(tm));
+  bar.hidden = false;
+  bar.innerHTML = `<span class="rb-ico" aria-hidden="true">📅</span>
+    <span class="rb-text">ทั้งหน้ากำลังแสดงเฉพาะข้อมูลช่วง <b>${thDate(RANGE.from)} – ${thDate(RANGE.to)}</b>
+      <span class="rb-sub">${nf(DAILY.length)} วันที่มีบันทึก · ${nf(MONTHLY.length)} เดือนที่มีสรุป${partial.length ? ` · สรุปรายเดือนของ ${partial.join(', ')} เป็นค่าทั้งเดือนจากชีต (ช่วงที่เลือกครอบคลุมเพียงบางส่วน)` : ''}</span></span>
+    <span class="rb-act"><button type="button" class="btn" data-rb="edit">ปรับช่วงเวลา</button><button type="button" class="btn rb-clear" data-rb="all">✕ แสดงทั้งหมด</button></span>`;
+}
+document.getElementById('rangeBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-rb]'); if(!b) return;
+  if(b.dataset.rb === 'all'){ QS.preset = 'all'; QS.limit = 25; renderAll(); return; }
+  const sec = document.getElementById('searchSection');
+  sec.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  setTimeout(() => document.getElementById('qsFrom').focus({preventScroll:true}), 400);
+});
 
 /* =========================================================
    THEME TOGGLE (light default, remembers choice)
@@ -2658,7 +2752,7 @@ document.querySelectorAll('section.streak, .board, #narrativePanel, #trendPanel,
   if(cache){
     // Returning visitor: show the last data loaded from the Sheet right away,
     // then refresh silently in the background.
-    DAILY = cache.daily; MONTHLY = cache.monthly;
+    setSource(cache.daily, cache.monthly);
     Object.assign(FACET_HINTS, cache.hints || {});
     dataSig = cache.sig || dataSig;
     lastSyncAt = new Date(cache.at);
