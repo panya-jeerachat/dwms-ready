@@ -777,6 +777,24 @@
     body.print-search .qs-tablewrap{overflow:visible;}
   }
 
+  /* ---- status + sync inside the hero, top-right ---- */
+  .hero-side{flex:none;display:flex;align-items:center;gap:10px;max-width:min(620px,52%);}
+  header.top .conn-bar{margin:0;padding:8px 8px 8px 14px;gap:10px;flex-wrap:nowrap;border-radius:16px;box-shadow:none;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+  header.top .conn-left{font-size:12px;gap:8px;flex-wrap:nowrap;line-height:1.45;min-width:0;}
+  header.top .conn-text,header.top .conn-text b{color:#fff;}
+  header.top .conn-text b{white-space:nowrap;}
+  header.top .conn-pulse{box-shadow:0 0 0 2px rgba(255,255,255,.7);}
+  header.top .conn-pulse.off{background:#fff;opacity:.7;}
+  header.top #syncBtn{flex:none;white-space:nowrap;padding:7px 12px;font-size:12px;background:#fff;border-color:#fff;color:var(--today-ink);box-shadow:0 6px 14px -8px rgba(80,0,20,.5);}
+  :root[data-theme="dark"] header.top #syncBtn{background:var(--bg-surface);border-color:var(--bg-surface);color:var(--today-ink);}
+  header.top #syncBtn:disabled{opacity:.85;}
+  header.top .conn-bar.loading::after{background:linear-gradient(90deg,transparent,#fff,transparent);}
+  header.top{padding-top:22px;padding-bottom:22px;}
+  @media (max-width:1100px){ .hero-row{flex-direction:column;} .hero-side{max-width:none;width:100%;} .hero-side .conn-bar{flex:1;} }
+  @media (max-width:600px){ .hero-side{flex-direction:column-reverse;align-items:stretch;} .hero-side .theme-toggle{align-self:flex-end;} }
+  @media (max-width:560px){ .hero-row{flex-direction:column;} }
+
   /* =========================================================
      DATA LOADING STATE — never show stale numbers as if current
      ========================================================= */
@@ -813,44 +831,22 @@
       <div class="subtitle">รายงานสถานะความพร้อมโครงสร้างพื้นฐานและสิ่งสนับสนุนการเรียนการสอน · คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหาสารคาม</div>
     
       </div>
+      <div class="hero-side">
+    <div class="conn-bar">
+      <div class="conn-left">
+        <span class="conn-pulse off" id="connPulse"></span>
+        <span class="conn-text" id="connText">กำลังตรวจสอบสถานะข้อมูล…</span>
+      </div>
+      <div class="conn-actions">
+        <button class="btn" id="syncBtn" title="ดึงข้อมูลล่าสุดจาก Google Sheet">🔄 ซิงก์ข้อมูลล่าสุด</button>
+      </div>
+    </div>
       <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="สลับโหมดสว่าง/มืด">
         <span class="knob" id="themeIcon">☀️</span><span id="themeLabel">โหมดสว่าง</span>
       </button>
-    </div>
-  </header>
-
-  <div class="conn-bar">
-    <div class="conn-left">
-      <span class="conn-pulse off" id="connPulse"></span>
-      <span class="conn-text" id="connText">กำลังตรวจสอบสถานะข้อมูล…</span>
-    </div>
-    <div class="conn-actions">
-      <button class="btn" id="syncBtn">🔄 ซิงก์ข้อมูลล่าสุด</button>
-    </div>
-  </div>
-
-  <section class="card qs dz" id="searchSection" aria-labelledby="qsTitle">
-    <div class="qs-head">
-      <div class="qs-title"><div class="qs-ico" aria-hidden="true">🔎</div>
-        <div><h2 id="qsTitle">ค้นหาข้อมูลตามช่วงเวลา</h2><p>เลือกช่วงเวลาสำเร็จรูปหรือกำหนดเอง กรองตามสถานะ ด้านที่ตรวจ และคำในหมายเหตุ · ผลลัพธ์อัปเดตทันที</p></div></div>
-      <div class="qs-tools">
-        <button class="btn" type="button" id="qsCopy" title="คัดลอกลิงก์ที่จำเงื่อนไขการค้นหานี้">🔗 คัดลอกลิงก์</button>
-        <button class="btn" type="button" id="qsCsv">⬇️ ดาวน์โหลด CSV</button>
-        <button class="btn" type="button" id="qsPrint">🖨️ พิมพ์รายงาน</button>
       </div>
     </div>
-    <div class="qs-presets" id="qsPresets" role="group" aria-label="ช่วงเวลาสำเร็จรูป"></div>
-    <div class="qs-form">
-      <label class="qs-field"><span>ตั้งแต่วันที่</span><input type="date" id="qsFrom"><small id="qsFromBe"></small></label>
-      <label class="qs-field"><span>ถึงวันที่</span><input type="date" id="qsTo"><small id="qsToBe"></small></label>
-      <label class="qs-field"><span>สถานะ</span><select id="qsStatus">
-        <option value="all">ทุกสถานะ</option><option value="issue">พบปัญหา</option><option value="ready">พร้อมครบทุกด้าน</option></select><small></small></label>
-      <label class="qs-field"><span>ด้านที่พบปัญหา</span><select id="qsFacet"><option value="all">ทุกด้าน</option></select><small></small></label>
-      <label class="qs-field qs-kw"><span>ค้นหาในหมายเหตุ</span><input type="search" id="qsKw" placeholder="เช่น ไฟฟ้า, เบรกเกอร์, WiFi"><small></small></label>
-    </div>
-    <div class="qs-msg" id="qsMsg" role="status"></div>
-    <div id="qsResult" aria-live="polite"></div>
-  </section>
+  </header>
 
   <section class="streak">
     <div class="streak-head">
@@ -882,6 +878,29 @@
       <aside class="card" id="detailPanel"></aside>
     </div>
   </div>
+
+  <section class="card qs dz" id="searchSection" aria-labelledby="qsTitle">
+    <div class="qs-head">
+      <div class="qs-title"><div class="qs-ico" aria-hidden="true">🔎</div>
+        <div><h2 id="qsTitle">ค้นหาข้อมูลตามช่วงเวลา</h2><p>เลือกช่วงเวลาสำเร็จรูปหรือกำหนดเอง กรองตามสถานะ ด้านที่ตรวจ และคำในหมายเหตุ · ผลลัพธ์อัปเดตทันที</p></div></div>
+      <div class="qs-tools">
+        <button class="btn" type="button" id="qsCopy" title="คัดลอกลิงก์ที่จำเงื่อนไขการค้นหานี้">🔗 คัดลอกลิงก์</button>
+        <button class="btn" type="button" id="qsCsv">⬇️ ดาวน์โหลด CSV</button>
+        <button class="btn" type="button" id="qsPrint">🖨️ พิมพ์รายงาน</button>
+      </div>
+    </div>
+    <div class="qs-presets" id="qsPresets" role="group" aria-label="ช่วงเวลาสำเร็จรูป"></div>
+    <div class="qs-form">
+      <label class="qs-field"><span>ตั้งแต่วันที่</span><input type="date" id="qsFrom"><small id="qsFromBe"></small></label>
+      <label class="qs-field"><span>ถึงวันที่</span><input type="date" id="qsTo"><small id="qsToBe"></small></label>
+      <label class="qs-field"><span>สถานะ</span><select id="qsStatus">
+        <option value="all">ทุกสถานะ</option><option value="issue">พบปัญหา</option><option value="ready">พร้อมครบทุกด้าน</option></select><small></small></label>
+      <label class="qs-field"><span>ด้านที่พบปัญหา</span><select id="qsFacet"><option value="all">ทุกด้าน</option></select><small></small></label>
+      <label class="qs-field qs-kw"><span>ค้นหาในหมายเหตุ</span><input type="search" id="qsKw" placeholder="เช่น ไฟฟ้า, เบรกเกอร์, WiFi"><small></small></label>
+    </div>
+    <div class="qs-msg" id="qsMsg" role="status"></div>
+    <div id="qsResult" aria-live="polite"></div>
+  </section>
 
   <div class="trend-narrative-row" id="narrativePanel"></div>
 
@@ -1240,10 +1259,10 @@ function renderConnBar(){
       : `เชื่อมต่อ Google Sheet ไม่สำเร็จ · แสดงข้อมูลล่าสุดที่โหลดไว้ ณ <b>${t}</b>`;
   } else if(dataSource === 'live'){
     pulse.classList.add('live');
-    text.innerHTML = `ข้อมูลปัจจุบันจาก Google Sheet (รายวัน + รายเดือน) · อัปเดตล่าสุด <b>${t}</b>${isSyncing ? ' · <span class="conn-spin">⟳</span>กำลังตรวจหาข้อมูลใหม่…' : ''}`;
+    text.innerHTML = `ข้อมูลปัจจุบันจาก Google Sheet · อัปเดตล่าสุด <b>${t}</b>${isSyncing ? ' · <span class="conn-spin">⟳</span>กำลังตรวจหาข้อมูลใหม่…' : ''}`;
   } else if(dataSource === 'partial'){
     pulse.classList.add('stale');
-    text.innerHTML = `เชื่อมต่อสำเร็จบางส่วน · อัปเดตล่าสุด <b>${t}</b> · กดซิงก์อีกครั้งเพื่อลองใหม่`;
+    text.innerHTML = `เชื่อมต่อได้บางส่วน · อัปเดต <b>${t}</b> · กดซิงก์เพื่อลองใหม่`;
   } else {
     pulse.classList.add('off');
     text.innerHTML = `เชื่อมต่อ Google Sheet ไม่สำเร็จ · แสดงข้อมูลสำรองในไฟล์ ณ <b>${SNAPSHOT_DATE}</b> ซึ่งอาจไม่เป็นปัจจุบัน · กดซิงก์เพื่อลองใหม่`;
@@ -2507,7 +2526,7 @@ function renderSearch(){
 
   // highlight the range on the service-overview strip
   const strip = document.getElementById('streakMonths');
-  const ranged = QS.preset !== 'all' || QS.status !== 'all' || QS.facet !== 'all' || !!QS.kw;
+  const ranged = QS.touched && (QS.preset !== 'all' || QS.status !== 'all' || QS.facet !== 'all' || !!QS.kw);
   const hit = new Set(rows.map(r => r.date));
   strip.classList.toggle('ranged', ranged);
   strip.querySelectorAll('.streak-cell[data-key]').forEach(el => el.classList.toggle('inr', ranged && hit.has(el.dataset.key)));
@@ -2565,7 +2584,8 @@ function qsBuild(){
   // (sheet not updated), open on the latest period that has data instead of an empty table.
   if(!location.hash){ const [a,b] = presetRange('30d'); if(!DAILY.some(r => r.date >= a && r.date <= b)){ QS.preset = 'latest'; QS.autoNote = true; } }
   const sec = document.getElementById('searchSection');
-  const go = () => { QS.limit = 25; renderSearch(); };
+  if(location.hash) QS.touched = true;
+  const go = () => { QS.limit = 25; QS.touched = true; renderSearch(); };
   sec.addEventListener('click', e => {
     const p = e.target.closest('[data-preset]'); if(p){ QS.preset = p.dataset.preset; QS.autoNote = false; return go(); }
     const so = e.target.closest('[data-sort]'); if(so){ const k = so.dataset.sort; if(QS.sort === k) QS.dir *= -1; else { QS.sort = k; QS.dir = k === 'date' ? -1 : -1; } return renderSearch(); }
