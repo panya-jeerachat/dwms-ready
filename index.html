@@ -82,7 +82,7 @@
   body{background:var(--bg-base);color:var(--text-primary);font-family:var(--font-th);-webkit-font-smoothing:antialiased;line-height:1.5;}
   a{color:inherit;}
   button{font-family:inherit;}
-  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 80px;}
+  .wrap{max-width:2000px;margin:0 auto;padding:clamp(16px,2vw,32px) clamp(12px,2.2vw,40px) 80px;}
 
   header.top{display:flex;flex-direction:column;gap:6px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--border-soft);}
   .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary);}
@@ -146,7 +146,7 @@
   .streak-cell.selected{outline:1.5px solid var(--today);outline-offset:1px;}
 
   /* ---------- Layout: calendar + right column ---------- */
-  .board{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;}
+  .board{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,27vw,480px);gap:clamp(16px,1.4vw,24px);align-items:start;}
   @media (max-width:900px){ .board{grid-template-columns:1fr;} }
   .right-col{display:flex;flex-direction:column;gap:20px;}
   @media (min-width:901px){ .right-col{position:sticky;top:20px;} }
@@ -679,6 +679,104 @@
   .sp-nav button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-secondary);}
   .sp-nav button:hover,.sp-nav button:focus-visible{color:var(--today-ink);text-decoration:underline;}
 
+
+  /* =========================================================
+     FULL-WIDTH LAYOUT — content scales to the screen
+     ========================================================= */
+  @media (min-width:701px){
+    .day-cell{aspect-ratio:auto;height:clamp(66px,5.4vw,112px);}
+    .day-cell .num{font-size:clamp(13px,.9vw,16px);}
+  }
+  .day-cell .pct{display:none;font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--text-secondary);}
+  @media (min-width:1100px){ .day-cell .pct{display:block;} }
+  .day-cell.issue .pct{color:var(--issue-ink);} .day-cell.ready .pct{color:var(--ready-ink);}
+  .streak-months{--sc:clamp(9px,.62vw,14px);width:100%;justify-content:space-between;}
+  .streak-grid{grid-template-rows:repeat(7,var(--sc));}
+  .streak-cell{width:var(--sc);height:var(--sc);}
+  .streak-months.ranged .streak-cell:not(.inr):not(.empty){opacity:.22;}
+  .streak-cell.inr{box-shadow:0 0 0 1px color-mix(in srgb,var(--today) 45%,transparent);}
+  @media (min-width:1500px){ .kpi-value{font-size:32px;} .card-title{font-size:14px;} }
+
+  /* =========================================================
+     DATE-RANGE SEARCH
+     ========================================================= */
+  section.qs{margin-bottom:22px;padding:20px 22px 22px;}
+  .qs-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;}
+  .qs-title{display:flex;gap:12px;align-items:center;}
+  .qs-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(135deg,var(--hero-a),var(--hero-b) 60%,var(--hero-c));box-shadow:0 8px 18px -8px var(--hero-b);}
+  .qs-title h2{margin:0;font-size:17px;}
+  .qs-title p{margin:2px 0 0;font-size:12.5px;color:var(--text-tertiary);}
+  .qs-tools{display:flex;gap:8px;flex-wrap:wrap;}
+  .qs-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .qs-preset{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;
+    color:var(--text-secondary);background:var(--bg-surface-2);border:1px solid var(--border-soft);transition:background-color .15s,color .15s,border-color .15s;}
+  .qs-preset:hover{border-color:var(--today);color:var(--today-ink);}
+  .qs-preset:focus-visible{outline:2px solid var(--today);outline-offset:2px;}
+  .qs-preset.on{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff;box-shadow:0 6px 14px -8px var(--accent-solid);}
+  .qs-form{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr)) repeat(2,minmax(150px,1fr)) minmax(200px,1.6fr);gap:10px;align-items:start;}
+  @media (max-width:1100px){ .qs-form{grid-template-columns:repeat(2,1fr);} .qs-form .qs-kw{grid-column:1 / -1;} }
+  @media (max-width:480px){ .qs-form{grid-template-columns:1fr;} }
+  .qs-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .qs-field > span{font-size:11.5px;font-weight:600;color:var(--text-tertiary);}
+  .qs-field small{font-size:11px;color:var(--today-ink);font-weight:600;min-height:14px;}
+  .qs-field input,.qs-field select{font:inherit;font-size:13px;color:var(--text-primary);background:var(--bg-surface-2);border:1px solid var(--border);
+    border-radius:10px;padding:0 10px;height:40px;min-width:0;width:100%;box-sizing:border-box;}
+  .qs-field input:focus,.qs-field select:focus{outline:2px solid var(--today);outline-offset:0;border-color:var(--today);}
+  :root[data-theme="dark"] .qs-field input{color-scheme:dark;}
+  .qs-msg{font-size:12.5px;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--issue-dim);color:var(--issue-ink);}
+  .qs-msg:empty{display:none;}
+  .qs-range{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--border-soft);}
+  .qs-range b{font-size:15px;}
+  .qs-range span{font-size:12.5px;color:var(--text-tertiary);}
+  .qs-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:16px;}
+  @media (max-width:1200px){ .qs-stats{grid-template-columns:repeat(4,1fr);} }
+  @media (max-width:640px){ .qs-stats{grid-template-columns:repeat(2,1fr);} }
+  .qs-stat{border-radius:12px;padding:10px 12px;background:var(--bg-surface-2);border-top:3px solid var(--c,var(--today));}
+  .qs-stat-v{font-family:var(--font-mono);font-size:20px;font-weight:600;color:var(--c-ink,var(--text-primary));}
+  .qs-stat-v small{font-family:var(--font-th);font-size:12px;font-weight:500;color:var(--text-tertiary);margin-left:3px;}
+  .qs-stat-l{font-size:11.5px;color:var(--text-tertiary);margin-top:2px;}
+  .qs-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,360px);gap:18px;align-items:start;}
+  @media (max-width:1000px){ .qs-body{grid-template-columns:minmax(0,1fr);} }
+  .qs-body > div{min-width:0;}
+  .qs-tablewrap{overflow-x:auto;border:1px solid var(--border-soft);border-radius:12px;}
+  table.qs-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:720px;}
+  .qs-table th{position:sticky;top:0;background:var(--bg-surface-2);text-align:left;font-weight:600;color:var(--text-secondary);padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--border);}
+  .qs-table th button{all:unset;cursor:pointer;}
+  .qs-table th button:hover,.qs-table th button:focus-visible{color:var(--today-ink);text-decoration:underline;}
+  .qs-table th .ar{font-size:10px;margin-left:3px;color:var(--today-ink);}
+  .qs-table td{padding:8px 10px;border-bottom:1px solid var(--border-soft);vertical-align:top;}
+  .qs-table tbody tr{cursor:pointer;}
+  .qs-table tbody tr:hover{background:var(--bg-surface-2);}
+  .qs-table tbody tr:focus-visible{outline:2px solid var(--today);outline-offset:-2px;}
+  .qs-table .chip{white-space:nowrap;}
+  .qs-table td.mono{font-family:var(--font-mono);white-space:nowrap;}
+  .qs-table td.note{color:var(--text-secondary);min-width:220px;line-height:1.55;}
+  .qs-table mark{background:color-mix(in srgb,var(--issue) 35%,transparent);color:inherit;border-radius:3px;padding:0 2px;}
+  .qs-more{display:flex;justify-content:center;gap:10px;align-items:center;padding:10px;font-size:12px;color:var(--text-tertiary);}
+  .qs-side{display:flex;flex-direction:column;gap:14px;}
+  .qs-box{border-radius:12px;background:var(--bg-surface-2);padding:12px 14px;}
+  .qs-box h3{margin:0 0 8px;font-size:13px;}
+  .qs-fb{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:12px;padding:3px 0;}
+  .qs-fb .n{text-align:right;font-family:var(--font-mono);font-weight:600;}
+  .qs-fb .t{height:8px;border-radius:99px;background:var(--bg-surface);overflow:hidden;}
+  .qs-fb .t i{display:block;height:100%;border-radius:99px;background:var(--issue);}
+  .qs-fb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);}
+  .qs-mon{display:flex;flex-direction:column;gap:5px;}
+  .qs-mon div{display:grid;grid-template-columns:62px 1fr 48px;gap:8px;align-items:center;font-size:12px;}
+  .qs-mon .t{height:8px;border-radius:99px;background:var(--bg-surface);overflow:hidden;display:flex;}
+  .qs-mon .t i{display:block;height:100%;}
+  .qs-mon .v{text-align:right;font-family:var(--font-mono);color:var(--text-secondary);}
+  .qs-empty{text-align:center;padding:28px 16px;color:var(--text-secondary);font-size:13.5px;border:1px dashed var(--border);border-radius:12px;}
+  .qs-empty .btn{margin:12px 4px 0;display:inline-flex;}
+  @media print{
+    body.print-search .wrap > *:not(#searchSection){display:none !important;}
+    body.print-search .qs-presets, body.print-search .qs-form, body.print-search .qs-tools, body.print-search .qs-more{display:none !important;}
+    body.print-search section.qs{box-shadow:none;border:none;}
+    body.print-search .qs-table tbody tr{break-inside:avoid;}
+    body.print-search .qs-tablewrap{overflow:visible;}
+  }
+
   /* =========================================================
      DATA LOADING STATE — never show stale numbers as if current
      ========================================================= */
@@ -730,6 +828,29 @@
       <button class="btn" id="syncBtn">🔄 ซิงก์ข้อมูลล่าสุด</button>
     </div>
   </div>
+
+  <section class="card qs dz" id="searchSection" aria-labelledby="qsTitle">
+    <div class="qs-head">
+      <div class="qs-title"><div class="qs-ico" aria-hidden="true">🔎</div>
+        <div><h2 id="qsTitle">ค้นหาข้อมูลตามช่วงเวลา</h2><p>เลือกช่วงเวลาสำเร็จรูปหรือกำหนดเอง กรองตามสถานะ ด้านที่ตรวจ และคำในหมายเหตุ · ผลลัพธ์อัปเดตทันที</p></div></div>
+      <div class="qs-tools">
+        <button class="btn" type="button" id="qsCopy" title="คัดลอกลิงก์ที่จำเงื่อนไขการค้นหานี้">🔗 คัดลอกลิงก์</button>
+        <button class="btn" type="button" id="qsCsv">⬇️ ดาวน์โหลด CSV</button>
+        <button class="btn" type="button" id="qsPrint">🖨️ พิมพ์รายงาน</button>
+      </div>
+    </div>
+    <div class="qs-presets" id="qsPresets" role="group" aria-label="ช่วงเวลาสำเร็จรูป"></div>
+    <div class="qs-form">
+      <label class="qs-field"><span>ตั้งแต่วันที่</span><input type="date" id="qsFrom"><small id="qsFromBe"></small></label>
+      <label class="qs-field"><span>ถึงวันที่</span><input type="date" id="qsTo"><small id="qsToBe"></small></label>
+      <label class="qs-field"><span>สถานะ</span><select id="qsStatus">
+        <option value="all">ทุกสถานะ</option><option value="issue">พบปัญหา</option><option value="ready">พร้อมครบทุกด้าน</option></select><small></small></label>
+      <label class="qs-field"><span>ด้านที่พบปัญหา</span><select id="qsFacet"><option value="all">ทุกด้าน</option></select><small></small></label>
+      <label class="qs-field qs-kw"><span>ค้นหาในหมายเหตุ</span><input type="search" id="qsKw" placeholder="เช่น ไฟฟ้า, เบรกเกอร์, WiFi"><small></small></label>
+    </div>
+    <div class="qs-msg" id="qsMsg" role="status"></div>
+    <div id="qsResult" aria-live="polite"></div>
+  </section>
 
   <section class="streak">
     <div class="streak-head">
@@ -1153,7 +1274,7 @@ function renderCalendar(){
     const key = toKey(viewYear, viewMonth, d);
     const status = dayStatus(dailyByDate[key]);
     counts[status]++;
-    html += `<div class="day-cell ${status}${key === todayKey ? ' today' : ''}${key === selectedKey ? ' selected' : ''}" data-key="${key}" data-tip="day:${key}" tabindex="0" role="button" aria-label="${d} ${mName} · ${label[status]}"><div class="num">${d}</div><div class="status-dot"></div></div>`;
+    html += `<div class="day-cell ${status}${key === todayKey ? ' today' : ''}${key === selectedKey ? ' selected' : ''}" data-key="${key}" data-tip="day:${key}" tabindex="0" role="button" aria-label="${d} ${mName} · ${label[status]}"><div class="num">${d}</div><div class="status-dot"></div>${dailyByDate[key] && isNum(dailyByDate[key].overall) ? `<div class="pct">${r2(dailyByDate[key].overall)}%</div>` : ''}</div>`;
   }
   grid.innerHTML = html;
   document.getElementById('monthSummary').innerHTML =
@@ -1515,6 +1636,7 @@ function renderAll(){
   renderDetail();
   renderStreak();
   renderTwin();
+  renderSearch();
 }
 
 /* =========================================================
@@ -2219,6 +2341,264 @@ function renderTwin(){
     twSetPlaying(TW.playing);
   }
   requestAnimationFrame(rtDrawPath);
+}
+
+/* =========================================================
+   DATE-RANGE SEARCH
+   ========================================================= */
+const QS = {from:'', to:'', status:'all', facet:'all', kw:'', preset:'30d', sort:'date', dir:-1, limit:25, built:false};
+const QS_PRESETS = [
+  ['7d','7 วันล่าสุด'], ['30d','30 วันล่าสุด'], ['thisMonth','เดือนนี้'], ['lastMonth','เดือนที่แล้ว'],
+  ['quarter','ไตรมาสนี้'], ['fy','ปีงบประมาณนี้'], ['fyPrev','ปีงบประมาณก่อน'], ['latest','ช่วงที่มีข้อมูลล่าสุด'], ['all','ทั้งหมด'],
+];
+function isoOf(dt){ return toKey(dt.getFullYear(), dt.getMonth()+1, dt.getDate()); }
+function thDate(key, withDow){
+  if(!key) return '';
+  const [y,m,d] = key.split('-').map(Number);
+  return `${withDow ? DOW_TH[new Date(y,m-1,d).getDay()].replace('วัน','') + ' ' : ''}${d} ${MONTHS_TH_SHORT[m-1]} ${beYear(y)}`;
+}
+function fyStartYear(dt){ return dt.getMonth() >= 9 ? dt.getFullYear() : dt.getFullYear() - 1; } // Thai fiscal year starts 1 Oct
+function presetRange(id){
+  const now = new Date(); now.setHours(0,0,0,0);
+  const t = isoOf(now), dates = sortedDates();
+  const back = n => { const d = new Date(now); d.setDate(d.getDate() - n + 1); return isoOf(d); };
+  switch(id){
+    case '7d': return [back(7), t];
+    case '30d': return [back(30), t];
+    case 'thisMonth': return [toKey(now.getFullYear(), now.getMonth()+1, 1), t];
+    case 'lastMonth': { const a = new Date(now.getFullYear(), now.getMonth()-1, 1), b = new Date(now.getFullYear(), now.getMonth(), 0); return [isoOf(a), isoOf(b)]; }
+    case 'quarter': { const q = Math.floor(now.getMonth()/3)*3; return [toKey(now.getFullYear(), q+1, 1), t]; }
+    case 'fy': { const y = fyStartYear(now); return [toKey(y,10,1), t]; }
+    case 'fyPrev': { const y = fyStartYear(now) - 1; return [toKey(y,10,1), toKey(y+1,9,30)]; }
+    case 'latest': { if(!dates.length) return ['','']; const last = dates[dates.length-1]; const [y,m] = last.split('-').map(Number); return [toKey(y,m,1), last]; }
+    case 'all': return dates.length ? [dates[0], dates[dates.length-1]] : ['',''];
+  }
+  return [QS.from, QS.to];
+}
+function presetLabel(id){
+  const p = QS_PRESETS.find(x => x[0] === id); if(!p) return 'กำหนดเอง';
+  if(id === 'fy' || id === 'fyPrev'){ const y = fyStartYear(new Date()) - (id === 'fyPrev' ? 1 : 0); return `${p[1]} (${y + 544})`; }
+  return p[1];
+}
+function qsReadHash(){
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if(!h.has('from') && !h.has('preset')) return;
+  const ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+  if(h.get('preset') && QS_PRESETS.some(p => p[0] === h.get('preset'))) QS.preset = h.get('preset');
+  else if(ok(h.get('from')) && ok(h.get('to'))){ QS.preset = 'custom'; QS.from = h.get('from'); QS.to = h.get('to'); }
+  if(['all','issue','ready'].includes(h.get('status'))) QS.status = h.get('status');
+  if(h.get('facet') && (h.get('facet') === 'all' || FACET_KEYS.includes(h.get('facet')))) QS.facet = h.get('facet');
+  if(h.get('q')) QS.kw = h.get('q').slice(0, 80);
+}
+function qsHash(){
+  const h = new URLSearchParams();
+  if(QS.preset !== 'custom') h.set('preset', QS.preset); else { h.set('from', QS.from); h.set('to', QS.to); }
+  if(QS.status !== 'all') h.set('status', QS.status);
+  if(QS.facet !== 'all') h.set('facet', QS.facet);
+  if(QS.kw) h.set('q', QS.kw);
+  return h.toString();
+}
+function qsSyncUrl(){ try{ history.replaceState(null, '', location.pathname + location.search + '#' + qsHash()); }catch(e){} }
+
+function qsFilter(){
+  const kw = QS.kw.trim().toLowerCase();
+  const out = [];
+  for(const r of DAILY){
+    if(QS.from && r.date < QS.from) continue;
+    if(QS.to && r.date > QS.to) continue;
+    const st = dayStatus(r);
+    if(QS.status !== 'all' && st !== QS.status) continue;
+    if(QS.facet !== 'all' && r[QS.facet] !== 1) continue;
+    if(kw && !String(r.note || '').toLowerCase().includes(kw)) continue;
+    out.push(r);
+  }
+  return out;
+}
+function qsSortVal(r){
+  switch(QS.sort){
+    case 'status': return dayStatus(r) === 'issue' ? 1 : 0;
+    case 'overall': return isNum(r.overall) ? r.overall : -1;
+    case 'facets': return FACETS.filter(f => r[f.key] === 1).length;
+    case 'detected': return parseClockToMinutes(r.detected_time) ?? -1;
+    case 'duration': return isNum(r.duration_min) ? r.duration_min : -1;
+    default: return r.date;
+  }
+}
+function qsHighlight(text){
+  const safe = escapeHtml(text);
+  const kw = QS.kw.trim(); if(!kw) return safe;
+  const k = escapeHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return safe.replace(new RegExp(k, 'gi'), m => `<mark>${m}</mark>`);
+}
+function qsStats(rows){
+  let issue = 0, ready = 0, sumO = 0, nO = 0, fixS = 0, fixN = 0, power = 0, prev = 0, before = 0, inClass = 0;
+  const fc = {}; FACETS.forEach(f => fc[f.key] = 0);
+  const byM = {};
+  for(const r of rows){
+    const st = dayStatus(r);
+    if(st === 'issue') issue++; else if(st === 'ready') ready++;
+    if(isNum(r.overall)){ sumO += r.overall; nO++; }
+    if(st === 'issue' && isNum(r.duration_min)){ fixS += r.duration_min; fixN++; }
+    if(r.power === 1) power++;
+    if(r.auto_calc === 1) prev++;
+    if(r.fixed_before_830 === 1) before++;
+    if(r.incident_during_class === 1) inClass++;
+    FACETS.forEach(f => { if(r[f.key] === 1) fc[f.key]++; });
+    const ym = r.date.slice(0,7); const b = byM[ym] || (byM[ym] = {ready:0, issue:0, n:0});
+    b.n++; if(st === 'issue') b.issue++; else if(st === 'ready') b.ready++;
+  }
+  return {n: rows.length, issue, ready, avgO: nO ? r2(sumO/nO) : null, avgFix: fixN ? r2(fixS/fixN) : null, power, prev, before, inClass, fc, byM};
+}
+function qsExport(rows){
+  const head = ['วันที่','วัน','สถานะ','ความพร้อมภาพรวม (%)', ...FACETS.map(f => f.label), 'เวลาตรวจพบ','ระยะเวลาแก้ไข (นาที)','แก้ไขก่อน 08:30','เหตุขัดข้องระหว่างเรียน','หมายเหตุ'];
+  const q = v => { v = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+  const lines = [head.map(q).join(',')];
+  for(const r of rows){
+    const [y,m,d] = r.date.split('-').map(Number);
+    const st = dayStatus(r);
+    lines.push([`${d}/${m}/${beYear(y)}`, DOW_TH[new Date(y,m-1,d).getDay()], statusWord(st), isNum(r.overall) ? r2(r.overall) : '',
+      ...FACETS.map(f => r[f.key] === 1 ? 'พบปัญหา' : r[f.key] === 0 ? 'พร้อม' : ''),
+      r.detected_time || '', isNum(r.duration_min) ? r.duration_min : '', r.fixed_before_830 === 1 ? 'ใช่' : r.fixed_before_830 === 0 ? 'ไม่' : '',
+      r.incident_during_class === 1 ? 'พบ' : r.incident_during_class === 0 ? 'ไม่พบ' : '', r.note && r.note !== '-' ? r.note : ''].map(q).join(','));
+  }
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  const be = k => k ? k.replace(/^(\d{4})/, y => String(+y + 543)) : 'all';
+  a.href = URL.createObjectURL(blob);
+  a.download = `infrastructure-readiness_${be(QS.from)}_to_${be(QS.to)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function renderSearchForm(){
+  const dates = sortedDates();
+  const minD = dates[0] || '', maxD = isoOf(new Date());
+  const f = document.getElementById('qsFrom'), t = document.getElementById('qsTo');
+  f.min = t.min = minD; f.max = t.max = maxD;
+  f.value = QS.from; t.value = QS.to;
+  document.getElementById('qsFromBe').textContent = thDate(QS.from, true);
+  document.getElementById('qsToBe').textContent = thDate(QS.to, true);
+  document.getElementById('qsStatus').value = QS.status;
+  document.getElementById('qsFacet').value = QS.facet;
+  const kwEl = document.getElementById('qsKw'); if(document.activeElement !== kwEl) kwEl.value = QS.kw;
+  document.getElementById('qsPresets').innerHTML = QS_PRESETS.map(p =>
+    `<button type="button" class="qs-preset${QS.preset === p[0] ? ' on' : ''}" data-preset="${p[0]}" aria-pressed="${QS.preset === p[0]}">${presetLabel(p[0])}</button>`).join('');
+}
+function renderSearch(){
+  if(!document.getElementById('qsResult')) return;
+  if(!QS.built) qsBuild();
+  if(QS.preset !== 'custom'){ const [a,b] = presetRange(QS.preset); QS.from = a; QS.to = b; }
+  let msg = '';
+  if(QS.from && QS.to && QS.from > QS.to){ [QS.from, QS.to] = [QS.to, QS.from]; msg = 'วันที่เริ่มต้นอยู่หลังวันที่สิ้นสุด ระบบสลับให้อัตโนมัติแล้ว'; }
+  if(!msg && QS.autoNote && QS.preset === 'latest') msg = 'ยังไม่มีบันทึกการตรวจใน 30 วันล่าสุด จึงแสดงช่วงที่มีข้อมูลล่าสุดให้ก่อน';
+  document.getElementById('qsMsg').textContent = msg;
+  renderSearchForm();
+  qsSyncUrl();
+
+  const rows = qsFilter();
+  const st = qsStats(rows);
+  const res = document.getElementById('qsResult');
+  const dates = sortedDates();
+  const rangeDays = QS.from && QS.to ? Math.round((new Date(QS.to) - new Date(QS.from)) / 864e5) + 1 : null;
+  const filters = [QS.status !== 'all' ? (QS.status === 'issue' ? 'เฉพาะวันที่พบปัญหา' : 'เฉพาะวันที่พร้อมครบ') : '',
+    QS.facet !== 'all' ? 'ด้าน' + FACETS.find(x => x.key === QS.facet).label : '', QS.kw ? `หมายเหตุมีคำว่า “${escapeHtml(QS.kw)}”` : ''].filter(Boolean);
+  const head = `<div class="qs-range"><b>${presetLabel(QS.preset)} · ${thDate(QS.from)} – ${thDate(QS.to)}</b>
+    <span>${rangeDays ? rangeDays + ' วันปฏิทิน · ' : ''}พบ ${nf(rows.length)} วันที่มีบันทึกการตรวจ${filters.length ? ' · ' + filters.join(' · ') : ''}</span></div>`;
+
+  // highlight the range on the service-overview strip
+  const strip = document.getElementById('streakMonths');
+  const ranged = QS.preset !== 'all' || QS.status !== 'all' || QS.facet !== 'all' || !!QS.kw;
+  const hit = new Set(rows.map(r => r.date));
+  strip.classList.toggle('ranged', ranged);
+  strip.querySelectorAll('.streak-cell[data-key]').forEach(el => el.classList.toggle('inr', ranged && hit.has(el.dataset.key)));
+
+  if(!rows.length){
+    const last = dates[dates.length-1];
+    res.innerHTML = head + `<div class="qs-empty">ไม่พบข้อมูลตามเงื่อนไขนี้${last ? `<br>ข้อมูลการตรวจล่าสุดในระบบคือวันที่ <b>${thDate(last, true)}</b>` : ''}
+      <br><button type="button" class="btn" data-preset="latest">ดูช่วงที่มีข้อมูลล่าสุด</button> <button type="button" class="btn" id="qsResetEmpty">ล้างตัวกรอง</button></div>`;
+    return;
+  }
+
+  const stat = (c, ink, v, unit, l) => `<div class="qs-stat" style="--c:var(${c});--c-ink:var(${ink})"><div class="qs-stat-v">${v}<small>${unit}</small></div><div class="qs-stat-l">${l}</div></div>`;
+  const stats = `<div class="qs-stats">
+    ${stat('--info','--info-ink', nf(st.n), 'วัน', 'วันที่มีบันทึกการตรวจ')}
+    ${stat('--ready','--ready-ink', st.avgO !== null ? st.avgO : '—', '%', 'ความพร้อมเฉลี่ย')}
+    ${stat('--ready','--ready-ink', nf(st.ready), 'วัน', `พร้อมครบทุกด้าน (${Math.round(st.ready / st.n * 100)}%)`)}
+    ${stat('--issue','--issue-ink', nf(st.issue), 'วัน', 'วันที่พบปัญหา')}
+    ${stat('--today','--today-ink', st.avgFix !== null ? st.avgFix : '—', 'นาที', 'เวลาแก้ไขเฉลี่ย')}
+    ${stat('--bad','--bad-ink', nf(st.power), 'ครั้ง', 'ระบบไฟฟ้ามีปัญหา')}
+    ${stat('--twin-blue','--twin-blue', nf(st.prev), 'ครั้ง', `ป้องกันเหตุได้ · แก้ทันก่อน 08:30 ${nf(st.before)} ครั้ง`)}
+  </div>`;
+
+  const sorted = rows.slice().sort((a,b) => { const x = qsSortVal(a), y = qsSortVal(b); return (x < y ? -1 : x > y ? 1 : (a.date < b.date ? -1 : 1)) * QS.dir; });
+  const shown = sorted.slice(0, QS.limit);
+  const th = (key, label) => `<th scope="col" aria-sort="${QS.sort === key ? (QS.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${key}">${label}${QS.sort === key ? `<span class="ar">${QS.dir > 0 ? '▲' : '▼'}</span>` : ''}</button></th>`;
+  const table = `<div class="qs-tablewrap"><table class="qs-table"><thead><tr>
+      ${th('date','วันที่')}${th('status','สถานะ')}${th('overall','ความพร้อม')}${th('facets','ด้านที่พบปัญหา')}${th('detected','ตรวจพบ')}${th('duration','ใช้เวลาแก้')}<th scope="col">หมายเหตุ</th></tr></thead>
+    <tbody>${shown.map(r => { const s2 = dayStatus(r); const bad = FACETS.filter(f => r[f.key] === 1).map(f => f.label);
+      return `<tr data-key="${r.date}" tabindex="0" title="เปิดวันนี้ในปฏิทิน">
+        <td class="mono">${thDate(r.date, true)}</td>
+        <td><span class="chip ${s2}">${statusWord(s2)}</span></td>
+        <td class="mono">${isNum(r.overall) ? r2(r.overall) + '%' : '—'}</td>
+        <td>${bad.length ? `<b>${bad.length}</b> · ${bad.join(', ')}` : '—'}</td>
+        <td class="mono">${r.detected_time ? escapeHtml(r.detected_time) : '—'}</td>
+        <td class="mono">${isNum(r.duration_min) && s2 === 'issue' ? r.duration_min + ' นาที' : '—'}</td>
+        <td class="note">${r.note && r.note !== '-' ? qsHighlight(r.note) : '—'}</td></tr>`; }).join('')}</tbody></table>
+    <div class="qs-more">แสดง ${nf(shown.length)} จาก ${nf(sorted.length)} รายการ
+      ${sorted.length > shown.length ? `<button type="button" class="btn" data-more="1">แสดงเพิ่มอีก ${Math.min(25, sorted.length - shown.length)} รายการ</button><button type="button" class="btn" data-more="all">แสดงทั้งหมด</button>` : ''}</div></div>`;
+
+  const maxF = Math.max(1, ...Object.values(st.fc));
+  const facetBox = `<div class="qs-box"><h3>จำนวนวันที่พบปัญหาแยกตามด้าน</h3>${FACETS.map(f =>
+    `<div class="qs-fb"><span class="nm" title="${f.label}">${f.label}</span><span class="t"><i style="width:${st.fc[f.key]/maxF*100}%"></i></span><span class="n">${st.fc[f.key]}</span></div>`).join('')}</div>`;
+  const yms = Object.keys(st.byM).sort();
+  const monBox = yms.length > 1 ? `<div class="qs-box"><h3>สัดส่วนวันพร้อม / พบปัญหา รายเดือน</h3><div class="qs-mon">${yms.map(ym => { const b = st.byM[ym];
+    return `<div><span>${ymShort(ym)} ${String(beYear(+ym.slice(0,4))).slice(-2)}</span><span class="t"><i style="width:${b.ready/b.n*100}%;background:var(--ready)"></i><i style="width:${b.issue/b.n*100}%;background:var(--issue)"></i></span><span class="v">${b.issue}/${b.n}</span></div>`; }).join('')}</div></div>` : '';
+
+  res.innerHTML = head + stats + `<div class="qs-body"><div>${table}</div><div class="qs-side">${facetBox}${monBox}</div></div>`;
+}
+
+function qsBuild(){
+  QS.built = true;
+  document.getElementById('qsFacet').insertAdjacentHTML('beforeend', FACETS.map(f => `<option value="${f.key}">${f.label}</option>`).join(''));
+  qsReadHash();
+  // First visit without a saved search: if the last 30 days have no records yet
+  // (sheet not updated), open on the latest period that has data instead of an empty table.
+  if(!location.hash){ const [a,b] = presetRange('30d'); if(!DAILY.some(r => r.date >= a && r.date <= b)){ QS.preset = 'latest'; QS.autoNote = true; } }
+  const sec = document.getElementById('searchSection');
+  const go = () => { QS.limit = 25; renderSearch(); };
+  sec.addEventListener('click', e => {
+    const p = e.target.closest('[data-preset]'); if(p){ QS.preset = p.dataset.preset; QS.autoNote = false; return go(); }
+    const so = e.target.closest('[data-sort]'); if(so){ const k = so.dataset.sort; if(QS.sort === k) QS.dir *= -1; else { QS.sort = k; QS.dir = k === 'date' ? -1 : -1; } return renderSearch(); }
+    const mo = e.target.closest('[data-more]'); if(mo){ QS.limit = mo.dataset.more === 'all' ? 1e9 : QS.limit + 25; return renderSearch(); }
+    if(e.target.closest('#qsResetEmpty')){ Object.assign(QS, {status:'all', facet:'all', kw:'', preset:'30d'}); return go(); }
+    const tr = e.target.closest('tr[data-key]'); if(tr) return qsOpenDay(tr.dataset.key);
+  });
+  sec.addEventListener('keydown', e => { const tr = e.target.closest('tr[data-key]'); if(tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); qsOpenDay(tr.dataset.key); } });
+  const dateChange = () => { QS.preset = 'custom'; QS.from = document.getElementById('qsFrom').value; QS.to = document.getElementById('qsTo').value;
+    if(!QS.from) QS.from = sortedDates()[0] || ''; if(!QS.to) QS.to = isoOf(new Date()); go(); };
+  document.getElementById('qsFrom').addEventListener('change', dateChange);
+  document.getElementById('qsTo').addEventListener('change', dateChange);
+  document.getElementById('qsStatus').addEventListener('change', e => { QS.status = e.target.value; go(); });
+  document.getElementById('qsFacet').addEventListener('change', e => { QS.facet = e.target.value; go(); });
+  let kt; document.getElementById('qsKw').addEventListener('input', e => { clearTimeout(kt); kt = setTimeout(() => { QS.kw = e.target.value.trim(); go(); }, 220); });
+  document.getElementById('qsCsv').addEventListener('click', () => qsExport(qsFilter().sort((a,b) => a.date < b.date ? -1 : 1)));
+  document.getElementById('qsPrint').addEventListener('click', () => {
+    const keep = QS.limit; QS.limit = 1e9; renderSearch();
+    document.body.classList.add('print-search');
+    const done = () => { document.body.classList.remove('print-search'); QS.limit = keep; renderSearch(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); window.print();
+  });
+  document.getElementById('qsCopy').addEventListener('click', async e => {
+    const btn = e.currentTarget; const url = location.href.split('#')[0] + '#' + qsHash();
+    let ok = false; try{ await navigator.clipboard.writeText(url); ok = true; }catch(err){}
+    btn.textContent = ok ? '✅ คัดลอกแล้ว' : '⚠️ คัดลอกไม่สำเร็จ'; setTimeout(() => btn.textContent = '🔗 คัดลอกลิงก์', 1800);
+  });
+}
+function qsOpenDay(key){
+  const [y,m] = key.split('-').map(Number);
+  viewYear = y; viewMonth = m; pickDay(key, false);
+  const cal = document.querySelector('section.cal');
+  if(cal) cal.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
 }
 
 /* =========================================================
